@@ -110,11 +110,63 @@
   .gauge-num { font-size: 18px; font-weight: 300; color: var(--text); }
   .gauge-sub { font-size: 10px; color: var(--text-muted); }
 
+  /* HAMBURGER */
+  .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 6px; color: var(--nav-text); flex-shrink: 0; }
+  .hamburger svg { width: 20px; height: 20px; }
+
+  /* SIDEBAR OVERLAY (mobile) */
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 90; }
+  .sidebar-overlay.open { display: block; }
+
   /* RESPONSIVE */
   @media (max-width: 900px) {
     .kpi-row { grid-template-columns: repeat(2, 1fr); }
     .chart-row-2, .chart-row-3 { grid-template-columns: 1fr; }
     .gauge-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 680px) {
+    /* Body scrollable en lugar de overflow:hidden */
+    body { height: auto; overflow: auto; }
+    .main { overflow: visible; flex-direction: column; }
+    .content { overflow: visible; }
+
+    /* Hamburger visible */
+    .hamburger { display: flex; align-items: center; justify-content: center; }
+
+    /* Sidebar: drawer lateral */
+    .sidebar {
+      position: fixed;
+      top: 80px; /* topbar + tabs */
+      left: -240px;
+      width: 240px;
+      height: calc(100% - 80px);
+      z-index: 100;
+      box-shadow: 4px 0 12px rgba(0,0,0,.2);
+      transition: left .25s ease;
+    }
+    .sidebar.open { left: 0; }
+
+    /* Topbar title hidden on very small */
+    .topbar-title { display: none; }
+    .topbar-sep { display: none; }
+
+    /* Tabs scrollables */
+    .tabs { overflow-x: auto; white-space: nowrap; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex-shrink: 0; }
+
+    /* KPI 1 columna */
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+
+    /* Gauge 2 col */
+    .gauge-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 420px) {
+    .kpi-row { grid-template-columns: 1fr; }
+    .gauge-row { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 22px; }
   }
 </style>
 </head>
@@ -122,6 +174,9 @@
 
 <!-- TOP BAR -->
 <div class="topbar">
+  <button class="hamburger" id="btn-hamburger" aria-label="Filtros" onclick="toggleSidebar()">
+    <svg viewBox="0 0 20 20" fill="currentColor"><rect y="3" width="20" height="2" rx="1"/><rect y="9" width="20" height="2" rx="1"/><rect y="15" width="20" height="2" rx="1"/></svg>
+  </button>
   <div class="topbar-logo">
     <svg viewBox="0 0 20 20" fill="#F2C811"><rect x="1" y="8" width="4" height="11"/><rect x="8" y="4" width="4" height="15"/><rect x="15" y="1" width="4" height="18"/></svg>
     Power BI Desktop
@@ -129,6 +184,9 @@
   <div class="topbar-sep"></div>
   <div class="topbar-title">Reporte de Producción — Fábrica de Alimentos · Ene–Mar 2026</div>
 </div>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
 <!-- PAGE TABS -->
 <div class="tabs">
@@ -304,6 +362,14 @@ function filterData(data, f) {
     if (!f.turnos.includes(d.Turno)) return false;
     return true;
   });
+}
+
+// ===================== SIDEBAR TOGGLE (MOBILE) =====================
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('open');
 }
 
 // ===================== PAGE NAVIGATION =====================
